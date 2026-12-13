@@ -8,17 +8,26 @@ The [IT Tools](https://github.com/CorentinTh/it-tools) UUID generator gains **v6
 
 ## Try this mod
 
-Paste this into Claude Code on your Mac:
+**Where it works** (ModJolt 0.4.0-rc.1, adding this mod as someone else's code):
+
+| System | This mod | How we know |
+|---|---|---|
+| macOS (Apple silicon) | Not supported in 0.4.0-rc.1 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
+| Linux | Not yet verified | This mod's checks have not been run on Linux yet. |
+
+Build notes: Node.js 22. pnpm: on macOS use pnpm 10 or 11 (pnpm 12 cannot install isolated). Builds the app before its checks.
+
+For Linux: paste this into Claude Code on a Linux machine. This mod is not yet verified on Linux; browser checks of someone else's mods are verified there only in the maintainers' virtual machines, never on real hardware. On a Mac it stops after your approval (see above).
 
 ```text
-Give me CorentinTh/it-tools with this exact mod: https://github.com/modjolt/it-tools-uuid-v6-v7/tree/a9c4d6e353bd3a5d09e4fcf291a205ac0ed37595/uuid-v6-v7 and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.3.0-rc.23 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is d61b5f0a4ea73868d3a0e43f57cf1e1f7023357aa31bf9c51152476cabd07a4c. Use a fresh copy of the IT Tools version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me CorentinTh/it-tools with this exact mod: https://github.com/modjolt/it-tools-uuid-v6-v7/tree/a9c4d6e353bd3a5d09e4fcf291a205ac0ed37595/uuid-v6-v7 and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.1 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is ce634a1ccf8fe24f611f7719ccd7f0e2aaa92688e7106f193592376042c61cb3. Use a fresh copy of the IT Tools version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `a9c4d6e353bd3a5d09e4fcf291a205ac0ed37595`); this page can change, the pinned files can't.
 
 **Before you paste it:**
 - Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
-- It needs Claude Code on an Apple-silicon Mac, Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), Google Chrome and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), on Linux also bubblewrap and Chromium from the distribution (not a snap), and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
 - Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
 
 **What it does and doesn't do:** v7 starts with the current Unix time in milliseconds; v6 is the v1 timestamp reordered so it sorts. Values from one batch keep their creation order, even within the same millisecond. NIL, v1, v3, v4 and v5 are unchanged (checked against the stock release). No new dependency, no v8. Verified on v2024.10.22-7ca5933 only. It changes your own local copy of IT Tools, not it-tools.tech. It answers [it-tools#1654](https://github.com/CorentinTh/it-tools/issues/1654); the upstream path is [it-tools#1869](https://github.com/CorentinTh/it-tools/pull/1869).
