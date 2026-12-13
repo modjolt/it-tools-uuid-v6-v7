@@ -26,3 +26,7 @@ This link is pinned to one exact version (commit `a9c4d6e353bd3a5d09e4fcf291a205
 **[What it changes, its checks and evidence →](uuid-v6-v7/README.md)** · Problems with this mod: open an issue here (no tokens or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
 
 Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the IT Tools project. The code change is a modification of IT Tools and is licensed GPL-3.0 like IT Tools ([UPSTREAM-LICENSE](uuid-v6-v7/UPSTREAM-LICENSE)); this repository's own checks and docs are MIT ([LICENSE](LICENSE)).
+
+---
+
+**[More mods in the ModJolt catalog →](https://github.com/modjolt/modjolt#the-catalog)** · **[Make your own →](https://github.com/modjolt/modjolt#make-your-own)**
