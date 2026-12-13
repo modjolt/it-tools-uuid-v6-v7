@@ -1,0 +1,59 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "uuid-v6-v7",
+  "title": "Generate UUID v6 and v7 (RFC 9562) in the IT Tools UUID generator",
+  "author": "ModJolt",
+  "app": "CorentinTh/it-tools",
+  "upstream": "https://github.com/CorentinTh/it-tools.git",
+  "base": {
+    "ref": "v2024.10.22-7ca5933",
+    "sha": "5732483fc24a6e6818839060bdf3cc7d9d324b9f"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "v6-v7-generated",
+      "run": "node \"$MODJOLT_CHECKS/uuid.mjs\" new"
+    },
+    {
+      "name": "older-versions-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/uuid.mjs\" unchanged"
+    }
+  ],
+  "files": [
+    "src/tools/uuid-generator/uuid-generator.vue",
+    "src/tools/uuid-generator/uuid-v6-v7.test.ts",
+    "src/tools/uuid-generator/uuid-v6-v7.ts"
+  ],
+  "guards": [
+    "older-versions-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "v6-v7-generated"
+    ],
+    "guards": [
+      "older-versions-unchanged"
+    ],
+    "on": {
+      "version": "v2024.10.22-7ca5933",
+      "commit": "5732483fc24a6e6818839060bdf3cc7d9d324b9f",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-12"
+    }
+  },
+  "setup": {
+    "install": "corepack pnpm install --frozen-lockfile",
+    "test": "node_modules/.bin/vitest run --environment jsdom src/utils/defaults.test.ts src/composable/validation.test.ts src/tools/uuid-generator",
+    "hints": [
+      "package.json has a build script (vue-tsc --noEmit && NODE_OPTIONS=--max_old_space_size=4096 v). If the app must be built before it runs: modjolt config build \"npm run build\""
+    ],
+    "build": "cp components.d.ts auto-imports.d.ts \"$MODJOLT_BUILD/\" && node_modules/.bin/vite build --outDir \"$MODJOLT_BUILD/app\" --emptyOutDir; rc=$?; cp \"$MODJOLT_BUILD/components.d.ts\" \"$MODJOLT_BUILD/auto-imports.d.ts\" . ; exit $rc",
+    "run": "cd {copy} && node_modules/.bin/vite --host 127.0.0.1 --port 5190 --strictPort"
+  },
+  "hash": "1786d64da1d94daffe8632bf24184f82ce218ad58468d9587dd95e6a36509ba0"
+}

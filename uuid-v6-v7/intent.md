@@ -1,0 +1,1 @@
+Add UUID v6 and v7 to the UUID generator (it-tools issue #1654 'UUID v6 and v7 support for UUID generator': 'Add UUID v6 and v7 support to the uuid generator'): the version selector gains v6 and v7 (RFC 9562); v7 values embed the current Unix millisecond time and sort by creation time, also within one batch; NIL, v1, v3, v4 and v5 work exactly as before.

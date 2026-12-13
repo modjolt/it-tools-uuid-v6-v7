@@ -1,0 +1,109 @@
+diff --git a/src/tools/uuid-generator/uuid-generator.vue b/src/tools/uuid-generator/uuid-generator.vue
+index 22b32ba3aef2116f7a8ea28cd1f3cb605cfa4f90..c4b5a65d6b75bef18b25727c533eae82bfb67bb6 100644
+--- a/src/tools/uuid-generator/uuid-generator.vue
++++ b/src/tools/uuid-generator/uuid-generator.vue
+@@ -1,10 +1,11 @@
+ <script setup lang="ts">
+ import { v1 as generateUuidV1, v3 as generateUuidV3, v4 as generateUuidV4, v5 as generateUuidV5, NIL as nilUuid } from 'uuid';
++import { generateUuidV6, generateUuidV7 } from './uuid-v6-v7';
+ import { useCopy } from '@/composable/copy';
+ import { computedRefreshable } from '@/composable/computedRefreshable';
+ import { withDefaultOnError } from '@/utils/defaults';
+ 
+-const versions = ['NIL', 'v1', 'v3', 'v4', 'v5'] as const;
++const versions = ['NIL', 'v1', 'v3', 'v4', 'v5', 'v6', 'v7'] as const;
+ 
+ const version = useStorage<typeof versions[number]>('uuid-generator:version', 'v4');
+ const count = useStorage('uuid-generator:quantity', 1);
+@@ -34,6 +35,8 @@ const generators = {
+   v3: () => generateUuidV3(v35Args.value.name, v35Args.value.namespace),
+   v4: () => generateUuidV4(),
+   v5: () => generateUuidV5(v35Args.value.name, v35Args.value.namespace),
++  v6: () => generateUuidV6(),
++  v7: () => generateUuidV7(),
+ };
+ 
+ const [uuids, refreshUUIDs] = computedRefreshable(() => withDefaultOnError(() =>
+diff --git a/src/tools/uuid-generator/uuid-v6-v7.test.ts b/src/tools/uuid-generator/uuid-v6-v7.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..39dd67af741029564b893398a0071798036ce8d7
+--- /dev/null
++++ b/src/tools/uuid-generator/uuid-v6-v7.test.ts
+@@ -0,0 +1,29 @@
++import { describe, expect, it } from 'vitest';
++import { generateUuidV6, generateUuidV7 } from './uuid-v6-v7';
++
++const now = Date.UTC(2026, 11, 12, 10, 0, 0, 123);
++const hex = (uuid: string) => uuid.replace(/-/g, '');
++
++describe('uuid v6 and v7', () => {
++  it('have the RFC 9562 layout, version and variant', () => {
++    for (const [uuid, version] of [[generateUuidV6({ now }), '6'], [generateUuidV7({ now }), '7']]) {
++      expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
++      expect(uuid[14]).toBe(version);
++    }
++  });
++
++  it('carry the creation time', () => {
++    expect(Number.parseInt(hex(generateUuidV7({ now: now + 1000 })).slice(0, 12), 16)).toBe(now + 1000);
++    const h = hex(generateUuidV6({ now: now + 1000 }));
++    const ticks = BigInt(`0x${h.slice(0, 12)}${h.slice(13, 16)}`);
++    expect(Number((ticks - 122192928000000000n) / 10000n)).toBe(now + 1000);
++  });
++
++  it('sort in creation order, also within one millisecond', () => {
++    for (const generate of [generateUuidV6, generateUuidV7]) {
++      const batch = Array.from({ length: 5000 }, (_, i) => generate({ now: now + 2000 + Math.floor(i / 1000) }));
++      expect(new Set(batch).size).toBe(batch.length);
++      expect([...batch].sort()).toEqual(batch);
++    }
++  });
++});
+diff --git a/src/tools/uuid-generator/uuid-v6-v7.ts b/src/tools/uuid-generator/uuid-v6-v7.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e55f3e2a9f2b01dad4a16e986d37453c657cac19
+--- /dev/null
++++ b/src/tools/uuid-generator/uuid-v6-v7.ts
+@@ -0,0 +1,42 @@
++// UUID versions 6 and 7 (RFC 9562); the bundled `uuid` 9 package only has v1 to v5.
++const GREGORIAN_OFFSET = 122192928000000000n; // 100 ns ticks from 1582-10-15 to 1970-01-01
++
++function randomHex(digits: number) {
++  return Array.from(crypto.getRandomValues(new Uint8Array(digits)), b => (b & 15).toString(16)).join('');
++}
++
++function variantAndRandom(digits: number) {
++  return (8 | (crypto.getRandomValues(new Uint8Array(1))[0] & 3)).toString(16) + randomHex(digits - 1);
++}
++
++function format(hex: string) {
++  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
++}
++
++let lastV6Ticks = 0n;
++// v6: the 60-bit v1 timestamp written most significant first, random clock sequence and node.
++// Ticks never repeat or go back, so a batch sorts in creation order.
++export function generateUuidV6({ now = Date.now() }: { now?: number } = {}) {
++  const ticks = BigInt(now) * 10000n + GREGORIAN_OFFSET;
++  lastV6Ticks = ticks > lastV6Ticks ? ticks : lastV6Ticks + 1n;
++  const time = lastV6Ticks.toString(16).padStart(15, '0');
++  return format(`${time.slice(0, 12)}6${time.slice(12)}${variantAndRandom(16)}`);
++}
++
++let lastV7 = { ms: 0, seq: 0 };
++// v7: 48-bit Unix milliseconds, then a 12-bit counter within the millisecond (RFC 9562 §6.2,
++// method 1, started at a random value), then random bits. A batch sorts in creation order.
++export function generateUuidV7({ now = Date.now() }: { now?: number } = {}) {
++  const seed = () => Number.parseInt(randomHex(3), 16) & 0x7FF;
++  if (now > lastV7.ms) {
++    lastV7 = { ms: now, seq: seed() };
++  }
++  else if (lastV7.seq < 0xFFF) {
++    lastV7.seq += 1;
++  }
++  else {
++    lastV7 = { ms: lastV7.ms + 1, seq: seed() };
++  }
++  const time = lastV7.ms.toString(16).padStart(12, '0');
++  return format(`${time}7${lastV7.seq.toString(16).padStart(3, '0')}${variantAndRandom(16)}`);
++}
