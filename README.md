@@ -32,7 +32,7 @@ This link is pinned to one exact version (commit `a9c4d6e353bd3a5d09e4fcf291a205
 
 **What it does and doesn't do:** v7 starts with the current Unix time in milliseconds; v6 is the v1 timestamp reordered so it sorts. Values from one batch keep their creation order, even within the same millisecond. NIL, v1, v3, v4 and v5 are unchanged (checked against the stock release). No new dependency, no v8. Verified on v2024.10.22-7ca5933 only. It changes your own local copy of IT Tools, not it-tools.tech. It answers [it-tools#1654](https://github.com/CorentinTh/it-tools/issues/1654); the upstream path is [it-tools#1869](https://github.com/CorentinTh/it-tools/pull/1869).
 
-**[What it changes, its checks and evidence →](uuid-v6-v7/README.md)** · Problems with this mod: open an issue here (no tokens or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
+**[What it changes, its checks and evidence →](uuid-v6-v7/README.md)** · **Did it work for you? [Tell us](https://github.com/modjolt/modjolt/issues/new?template=it-worked.yml&title=Worked%3A%20modjolt/it-tools-uuid-v6-v7%20on%20%3Csystem%3E)** (two minutes, optional) · Problems with this mod: open an issue here (no tokens or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
 
 Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the IT Tools project. The code change is a modification of IT Tools and is licensed GPL-3.0 like IT Tools ([UPSTREAM-LICENSE](uuid-v6-v7/UPSTREAM-LICENSE)); this repository's own checks and docs are MIT ([LICENSE](LICENSE)).
 
